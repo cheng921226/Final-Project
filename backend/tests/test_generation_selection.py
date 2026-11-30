@@ -166,6 +166,19 @@ class GenerationSelectionTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "AI 未處理以下知識點：3"):
                 generate_question_group("教材內容", [{"id": 1}, {"id": 2}, {"id": 3}])
 
+    def test_question_group_accepts_bare_array_without_dropping_coverage_checks(self):
+        question = {
+            "question_text": "Practice question", "options": ["A", "B", "C", "D"],
+            "answer": "A", "source_timestamp": 10, "related_knowledge_point": 1,
+        }
+        response = SimpleNamespace(text=json.dumps([question]))
+        with patch("services.ai_generation.generate_json_content", return_value=response):
+            generated, skipped = generate_question_group("Lesson", [{"id": 1}])
+            self.assertEqual(generated[0]["related_knowledge_point"], 1)
+            self.assertEqual(skipped, [])
+            with self.assertRaisesRegex(RuntimeError, "：2"):
+                generate_question_group("Lesson", [{"id": 1}, {"id": 2}])
+
     def test_question_generation_groups_long_videos_without_splitting_the_saved_batch(self):
         points = [
             {"id": index, "start_time": index * 60, "end_time": index * 60 + 30}
