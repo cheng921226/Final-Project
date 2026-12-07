@@ -13,7 +13,7 @@ import { lectureDetailCache } from './lectureDetailCache';
 import { findActiveKnowledgePoint } from './knowledgePlayback';
 import assistantUniversityMark from './assistant-university-mark.png';
 
-const API_URL = 'http://127.0.0.1:8000';
+const API_URL = 'https://final-project-hc7h.onrender.com';
 const LECTURE_DETAIL_CACHE_TTL_MS = 60_000;
 const COMPLETION_THRESHOLD = 0.8;
 const PAUSE_HELP_DELAY_MS = 30000;
@@ -1073,7 +1073,7 @@ function LectureDetail() {
             from: Math.floor(expectedTime),
             to: Math.floor(currentTime),
             triggered_by: 'player_controls',
-              player_type: 'youtube',
+            player_type: 'youtube',
           });
         }
       }
@@ -1131,7 +1131,7 @@ function LectureDetail() {
               lastObservedTimeRef.current = bounded;
               lastObservedAtRef.current = Date.now();
               switchPositionRef.current = null;
-            // onReady 只負責續播，prevWatchedSecondsRef 已在 fetchData 設好
+              // onReady 只負責續播，prevWatchedSecondsRef 已在 fetchData 設好
             } else if (token) {
               try {
                 const res = await fetch(`${API_URL}/video_progresses/${lectureId}`, {
@@ -1317,7 +1317,7 @@ function LectureDetail() {
       getCurrentTime: () => video.currentTime || 0,
       getDuration: () => video.duration || 0,
       getPlayerState: () => video.ended ? PLAYER_STATE.ENDED : video.paused ? PLAYER_STATE.PAUSED : PLAYER_STATE.PLAYING,
-      destroy: () => {},
+      destroy: () => { },
     };
     playerRef.current = adapter;
     playerReadyRef.current = false;
@@ -1620,10 +1620,10 @@ function LectureDetail() {
     setSelectedAnswer(question.last_attempt?.selected_answer || '');
     setQuestionFeedback(question.learning_status === 'completed'
       ? {
-          is_correct: question.last_attempt?.is_correct,
-          correct_answer: question.last_attempt?.correct_answer,
-          explanation: question.explanation,
-        }
+        is_correct: question.last_attempt?.is_correct,
+        correct_answer: question.last_attempt?.correct_answer,
+        explanation: question.explanation,
+      }
       : null);
   }
 
@@ -1708,17 +1708,17 @@ function LectureDetail() {
       setQuestions(current => current.map(question => (
         question.id === activeQuestion.id
           ? {
-              ...question,
-              learning_status: 'completed',
-              was_skipped: false,
-              last_attempt: {
-                selected_answer: selectedAnswer,
-                is_correct: data.is_correct,
-                correct_answer: data.correct_answer,
-                video_time: currentTime,
-                answered_at: data.attempt?.answered_at,
-              },
-            }
+            ...question,
+            learning_status: 'completed',
+            was_skipped: false,
+            last_attempt: {
+              selected_answer: selectedAnswer,
+              is_correct: data.is_correct,
+              correct_answer: data.correct_answer,
+              video_time: currentTime,
+              answered_at: data.attempt?.answered_at,
+            },
+          }
           : question
       )));
       logEvent(lectureId, 'question_answered', {

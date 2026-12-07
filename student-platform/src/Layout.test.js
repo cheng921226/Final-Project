@@ -68,7 +68,7 @@ test('keeps the session when the backend is temporarily unavailable', async () =
   const token = makeToken(Date.now() / 1000 + 3600);
   localStorage.setItem('access_token', token);
   localStorage.setItem('refresh_token', 'refresh-token');
-  jest.spyOn(console, 'error').mockImplementation(() => {});
+  jest.spyOn(console, 'error').mockImplementation(() => { });
   global.fetch = jest.fn()
     .mockRejectedValueOnce(new TypeError('Failed to fetch'))
     .mockResolvedValue({
@@ -99,7 +99,7 @@ test('clears cached management and lecture data when logging out', async () => {
   localStorage.setItem('access_token', token);
   localStorage.setItem('refresh_token', 'refresh-token');
   lectureDetailCache.set(`lecture-1:${token}`, { data: {}, fetchedAt: Date.now() });
-  const cachedUrl = 'http://127.0.0.1:8000/teacher/course-management';
+  const cachedUrl = 'https://final-project-hc7h.onrender.com/teacher/course-management';
   const response = {
     ok: true,
     headers: { get: () => 'application/json' },

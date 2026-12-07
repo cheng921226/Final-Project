@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { managementFetch as fetch } from './managementDataCache';
 
-const API_URL = 'http://127.0.0.1:8000';
+const API_URL = 'https://final-project-hc7h.onrender.com';
 const ROLE_LABELS = { student: '學生', teacher: '教師', campus: '平台端' };
 const STATUS_LABELS = { active: '啟用', disabled: '停用', incomplete: '未建立登入' };
 const EMPTY_FORM = {

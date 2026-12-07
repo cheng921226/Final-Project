@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import CourseSearchBar from './CourseSearchBar';
 import { managementFetch as fetch } from './managementDataCache';
 
-const API_URL = 'http://127.0.0.1:8000';
+const API_URL = 'https://final-project-hc7h.onrender.com';
 const NEXT_KNOWLEDGE_POINT_LEAD_SECONDS = 1;
 const END_OF_VIDEO_QUESTION_LEAD_SECONDS = 5;
 
@@ -400,8 +400,8 @@ function QuestionReviewView({ initialCourseId, initialLectureId }) {
       updateLectureQuestions(payload.lecture_id, currentQuestions => {
         const nextQuestions = form.id
           ? currentQuestions.map(question => (
-              String(question.id) === String(form.id) ? savedQuestion : question
-            ))
+            String(question.id) === String(form.id) ? savedQuestion : question
+          ))
           : [...currentQuestions, savedQuestion];
         return nextQuestions.sort((left, right) => (
           (Number(left.source_timestamp) || 0) - (Number(right.source_timestamp) || 0)
@@ -572,7 +572,7 @@ function QuestionReviewView({ initialCourseId, initialLectureId }) {
             const courseLectures = item.lectures || [];
             const pendingCount = courseLectures.reduce((count, lecture) =>
               count + countPendingQuestions(lecture),
-            0);
+              0);
             return (
               <Link
                 key={item.id}
@@ -732,95 +732,95 @@ function QuestionReviewView({ initialCourseId, initialLectureId }) {
         </article>
 
         {editorOpen && (
-        <form className="teacher-panel question-editor" onSubmit={saveQuestion}>
-          <div className="panel-title">
-            <div>
-              <h3>{form.question_type === 'extension' ? '修改延伸題' : form.id ? '修改題目' : '新增題目'}</h3>
-              <p>{form.question_type === 'extension'
-                ? '延伸題供補充練習使用，隨原題發布。'
-                : '出題時間留空會列為片尾練習。觀看達 80% 後也可從待作答開啟。'}</p>
+          <form className="teacher-panel question-editor" onSubmit={saveQuestion}>
+            <div className="panel-title">
+              <div>
+                <h3>{form.question_type === 'extension' ? '修改延伸題' : form.id ? '修改題目' : '新增題目'}</h3>
+                <p>{form.question_type === 'extension'
+                  ? '延伸題供補充練習使用，隨原題發布。'
+                  : '出題時間留空會列為片尾練習。觀看達 80% 後也可從待作答開啟。'}</p>
+              </div>
             </div>
-          </div>
 
-          <label className="review-field">
-            <span>題目內容</span>
-            <textarea
-              ref={questionTextRef}
-              value={form.question_text}
-              onChange={event => setForm({ ...form, question_text: event.target.value })}
-              placeholder="輸入題目..."
-              rows={4}
-            />
-          </label>
-
-          <label className="review-field">
-            <span>選項，每行一個</span>
-            <textarea
-              value={form.options_text}
-              onChange={event => changeOptions(renumberOptionPrefixes(event.target.value))}
-              onKeyDown={handleOptionsKeyDown}
-              rows={5}
-            />
-          </label>
-
-          <div className="question-form-row">
             <label className="review-field">
-              <span>正確答案</span>
-              <select value={form.answer} disabled={!availableAnswers.length} onChange={event => setForm({ ...form, answer: event.target.value })}>
-                {!availableAnswers.length && <option value="">請先輸入選項</option>}
-                {availableAnswers.map(({ value, option }) => (
-                  <option key={value} value={value}>{value}：{option.replace(/^[A-Z][.、)]\s*/i, '') || option}</option>
+              <span>題目內容</span>
+              <textarea
+                ref={questionTextRef}
+                value={form.question_text}
+                onChange={event => setForm({ ...form, question_text: event.target.value })}
+                placeholder="輸入題目..."
+                rows={4}
+              />
+            </label>
+
+            <label className="review-field">
+              <span>選項，每行一個</span>
+              <textarea
+                value={form.options_text}
+                onChange={event => changeOptions(renumberOptionPrefixes(event.target.value))}
+                onKeyDown={handleOptionsKeyDown}
+                rows={5}
+              />
+            </label>
+
+            <div className="question-form-row">
+              <label className="review-field">
+                <span>正確答案</span>
+                <select value={form.answer} disabled={!availableAnswers.length} onChange={event => setForm({ ...form, answer: event.target.value })}>
+                  {!availableAnswers.length && <option value="">請先輸入選項</option>}
+                  {availableAnswers.map(({ value, option }) => (
+                    <option key={value} value={value}>{value}：{option.replace(/^[A-Z][.、)]\s*/i, '') || option}</option>
+                  ))}
+                </select>
+              </label>
+              {form.question_type !== 'extension' && <label className="review-field">
+                <span>出題時間（秒）</span>
+                <input
+                  type="number"
+                  min="0"
+                  value={form.source_timestamp}
+                  onChange={event => setForm({ ...form, source_timestamp: event.target.value })}
+                  placeholder="例如 80"
+                />
+              </label>}
+            </div>
+
+            <label className="review-field">
+              <span>對應知識點</span>
+              <select
+                value={form.knowledge_point_id}
+                onChange={event => changeKnowledgePoint(event.target.value)}
+              >
+                <option value="">不指定</option>
+                {knowledgePoints.map(point => (
+                  <option key={point.id} value={point.id}>
+                    {point.title || `知識點 ${point.id}`}
+                  </option>
                 ))}
               </select>
             </label>
-            {form.question_type !== 'extension' && <label className="review-field">
-              <span>出題時間（秒）</span>
-              <input
-                type="number"
-                min="0"
-                value={form.source_timestamp}
-                onChange={event => setForm({ ...form, source_timestamp: event.target.value })}
-                placeholder="例如 80"
+
+            <label className="review-field">
+              <span>解析</span>
+              <textarea
+                value={form.explanation}
+                onChange={event => setForm({ ...form, explanation: event.target.value })}
+                placeholder="輸入答案解析..."
+                rows={4}
               />
-            </label>}
-          </div>
+            </label>
 
-          <label className="review-field">
-            <span>對應知識點</span>
-            <select
-              value={form.knowledge_point_id}
-              onChange={event => changeKnowledgePoint(event.target.value)}
-            >
-              <option value="">不指定</option>
-              {knowledgePoints.map(point => (
-                <option key={point.id} value={point.id}>
-                  {point.title || `知識點 ${point.id}`}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="review-field">
-            <span>解析</span>
-            <textarea
-              value={form.explanation}
-              onChange={event => setForm({ ...form, explanation: event.target.value })}
-              placeholder="輸入答案解析..."
-              rows={4}
-            />
-          </label>
-
-          <div className="question-editor-actions">
-            <button type="button" className="question-secondary-button" disabled={saving} onClick={() => {
-              if (canLeaveEditor()) setEditorOpen(false);
-            }}>
-              取消
-            </button>
-            <button type="submit" className="question-save-button" disabled={saving || !lectureId}>
-              {saving ? '儲存中...' : form.id ? '儲存修改' : '新增題目'}
-            </button>
-          </div>
-        </form>
+            <div className="question-editor-actions">
+              <button type="button" className="question-secondary-button" disabled={saving} onClick={() => {
+                if (canLeaveEditor()) setEditorOpen(false);
+              }}>
+                取消
+              </button>
+              <button type="submit" className="question-save-button" disabled={saving || !lectureId}>
+                {saving ? '儲存中...' : form.id ? '儲存修改' : '新增題目'}
+              </button>
+            </div>
+          </form>
         )}
       </section>
     </div>

@@ -112,7 +112,7 @@ test('selects students and sends the chosen recipients to the email API', async 
     });
 
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://127.0.0.1:8000/email/send',
+      'https://final-project-hc7h.onrender.com/email/send',
       expect.objectContaining({
         method: 'POST',
         headers: expect.objectContaining({
@@ -420,7 +420,7 @@ test('shows evidence-based teaching recommendations and opens the related scope'
     );
     fireEvent.click(screen.getByRole('button', { name: '套用' }));
     await waitFor(() => expect(global.fetch).toHaveBeenLastCalledWith(
-      'http://127.0.0.1:8000/teacher/analytics/courses/1/recommendations/snooze',
+      'https://final-project-hc7h.onrender.com/teacher/analytics/courses/1/recommendations/snooze',
       expect.objectContaining({
         method: 'POST',
         body: JSON.stringify({ recommendation_id: 'class-completion', days: 7 }),

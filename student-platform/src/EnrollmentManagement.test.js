@@ -49,7 +49,7 @@ test('adds selected students to the current course', async () => {
   fireEvent.click(screen.getByRole('button', { name: '加入課程' }));
 
   await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(
-    'http://127.0.0.1:8000/campus/enrollments/10',
+    'https://final-project-hc7h.onrender.com/campus/enrollments/10',
     expect.objectContaining({
       method: 'POST',
       body: JSON.stringify({ student_ids: [2] }),

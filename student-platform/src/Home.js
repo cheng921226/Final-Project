@@ -4,7 +4,7 @@ import CourseSearchBar from './CourseSearchBar';
 
 const STATUS_LABELS = { published: '已發布', draft: '草稿', archived: '已封存' };
 
-const API_URL = 'http://127.0.0.1:8000';
+const API_URL = 'https://final-project-hc7h.onrender.com';
 const COURSE_CACHE_TTL_MS = 60_000;
 const courseListCache = new Map();
 

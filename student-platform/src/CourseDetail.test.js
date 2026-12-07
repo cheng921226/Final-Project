@@ -56,7 +56,7 @@ test('reuses cached lectures and user progress when returning to the learning ma
   expect(await screen.findByText('有 2 題跳題待作答')).toBeInTheDocument();
   expect(fetchMock).toHaveBeenCalledTimes(4);
   expect(fetchMock).toHaveBeenCalledWith(
-    'http://127.0.0.1:8000/courses/cache-test-301/lectures',
+    'https://final-project-hc7h.onrender.com/courses/cache-test-301/lectures',
     expect.objectContaining({
       headers: { Authorization: 'Bearer course-detail-cache-token' },
     })

@@ -10,7 +10,7 @@ jest.mock('markmap-view', () => ({
 
 const originalFetch = global.fetch;
 const lectureId = 'cache-test-lecture-401';
-const lectureUrl = `http://127.0.0.1:8000/lectures/${lectureId}`;
+const lectureUrl = `https://final-project-hc7h.onrender.com/lectures/${lectureId}`;
 
 function renderLectureDetail(path = `/course/course-401/lecture/${lectureId}`) {
   return render(
@@ -23,7 +23,7 @@ function renderLectureDetail(path = `/course/course-401/lecture/${lectureId}`) {
 }
 
 beforeEach(() => {
-  jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  jest.spyOn(window, 'scrollTo').mockImplementation(() => { });
 });
 
 afterEach(() => {
@@ -211,7 +211,7 @@ test.each([
 
 test.each([true, false])('respects the course timed question setting (%s)', async enabled => {
   localStorage.setItem('access_token', `timed-question-${enabled}`);
-  const pause = jest.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+  const pause = jest.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => { });
   const responses = {
     '/lectures/2': [{ media_source: 'upload', timed_questions_enabled: enabled }],
     '/lectures/2/media': { playback_url: '/lecture.mp4' },

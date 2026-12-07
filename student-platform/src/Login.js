@@ -3,7 +3,7 @@ import AuthStory from './AuthStory';
 import BrandMark from './BrandMark';
 import { useNavigate, useLocation } from "react-router-dom";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://final-project-hc7h.onrender.com";
 
 export default function Login({ setToken }) {
     const [email, setEmail] = useState("");
