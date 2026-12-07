@@ -1,13 +1,9 @@
-import logging
-
 from database.supabase import SUPABASE_KEY, SUPABASE_URL, supabase_admin
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, EmailStr, Field
 from supabase import create_client
-from supabase_auth.errors import AuthApiError
 
 router = APIRouter()
-logger = logging.getLogger(__name__)
 
 
 class RegisterRequest(BaseModel):
@@ -68,20 +64,8 @@ def login(data: LoginRequest):
             "user": {"auth_id": res.user.id, "email": res.user.email},
         }
 
-    except AuthApiError as exc:
-        if exc.code == "invalid_credentials":
-            raise HTTPException(401, detail="invalid_credentials") from exc
-        if exc.code == "email_not_confirmed":
-            raise HTTPException(403, detail="email_not_confirmed") from exc
-        if exc.status == 429:
-            raise HTTPException(429, detail="login_rate_limited") from exc
-        logger.warning("Login provider rejected request (code=%s, status=%s)", exc.code, exc.status)
-        if exc.status == 400 or exc.status == 422:
-            raise HTTPException(400, detail="login_rejected") from exc
-        raise HTTPException(503, detail="login_unavailable") from exc
-    except Exception as exc:
-        logger.warning("Login provider failed (%s)", type(exc).__name__)
-        raise HTTPException(503, detail="login_unavailable") from exc
+    except Exception as e:
+        raise HTTPException(401, detail=str(e))
 
 
 @router.post("/refresh")

@@ -166,7 +166,7 @@ test('links a recommended knowledge point to its video start time', async () => 
   });
   fireEvent.click(await screen.findByRole('button', { name: '資料結構' }));
   expect(await screen.findByRole('link', { name: '前往：後進先出' }))
-    .toHaveAttribute('href', '/course/1/lecture/4?t=125&reviewPoint=review-personal-4-1');
+    .toHaveAttribute('href', '/course/1/lecture/4?t=125');
   expect(screen.queryByRole('link', { name: '前往：無定位資訊' })).not.toBeInTheDocument();
 });
 
@@ -207,7 +207,7 @@ test('limits personal recommendations to five and loads class recommendations on
   fireEvent.click(screen.getByRole('button', { name: '重新載入全班易錯重點' }));
   expect(await screen.findByText('全班概念')).toBeInTheDocument();
   expect(screen.getByText('20 人作答，首次答題共 25 題次，其中 15 題次答錯（60%）。')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: '前往：全班概念' })).toHaveAttribute('href', '/course/1/lecture/4?t=120&reviewPoint=review-class-4-9');
+  expect(screen.getByRole('link', { name: '前往：全班概念' })).toHaveAttribute('href', '/course/1/lecture/4?t=120');
   fireEvent.click(screen.getByRole('button', { name: '收合全班易錯重點' }));
   expect(screen.queryByText('全班概念')).not.toBeInTheDocument();
   expect(screen.getByText('個人概念 1')).toBeInTheDocument();

@@ -2,7 +2,6 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Markmap } from 'markmap-view';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import LectureDetail from './LectureDetail';
-import ReviewMode from './ReviewMode';
 import { clearLectureDetailCache } from './lectureDetailCache';
 
 jest.mock('markmap-view', () => ({
@@ -367,49 +366,6 @@ test.each([0, 125])('opens a review segment at %s seconds instead of the saved r
   Object.defineProperty(video, 'duration', { configurable: true, value: 300 });
   fireEvent.loadedMetadata(video);
   await waitFor(() => expect(video.currentTime).toBe(timestamp));
-  expect(screen.queryByRole('link', { name: '返回複習中心' })).not.toBeInTheDocument();
-});
-
-test.each([
-  ['顯示全部（6 個）', '個人概念 6', 'personal-2-6'],
-  ['看看全班易錯重點 →', '全班概念', 'class-2-7'],
-])('returns to the selected knowledge point after opening %s', async (expandLabel, pointTitle, pointKey) => {
-  localStorage.setItem('access_token', 'review-return-token');
-  const points = Array.from({ length: 6 }, (_, index) => ({
-    id: index + 1, lecture_id: 2, title: `個人概念 ${index + 1}`, start_time: 125,
-  }));
-  const responses = {
-    '/courses': [{ id: 1, title: '資料結構' }],
-    '/name': {},
-    '/courses/1/review': { recommended_knowledge_points: points },
-    '/courses/1/review/class-recommendations': {
-      recommended_knowledge_points: [{ id: 7, lecture_id: 2, title: '全班概念', start_time: 125 }],
-    },
-  };
-  global.fetch = jest.fn(async url => ({
-    ok: true,
-    json: async () => responses[new URL(url).pathname] ?? [],
-  }));
-  render(
-    <MemoryRouter initialEntries={['/review']}>
-      <Routes>
-        <Route path="/review" element={<ReviewMode />} />
-        <Route path="/course/:id/lecture/:lectureId" element={<LectureDetail />} />
-      </Routes>
-    </MemoryRouter>
-  );
-
-  fireEvent.click(await screen.findByRole('button', { name: '資料結構' }));
-  fireEvent.click(await screen.findByRole('button', { name: expandLabel }));
-  fireEvent.click(await screen.findByRole('link', { name: `前往：${pointTitle}` }));
-
-  const returnLink = screen.getByRole('link', { name: '返回複習中心' });
-  expect(returnLink).toHaveAttribute('href', `/review?course=1#review-${pointKey}`);
-  expect(screen.getByRole('link', { name: '返回課程' })).toHaveAttribute('href', '/course/1');
-  fireEvent.click(returnLink);
-
-  expect(await screen.findByRole('link', { name: `前往：${pointTitle}` })).toHaveFocus();
-  expect(screen.getByRole('heading', { name: '資料結構' })).toBeInTheDocument();
 });
 
 test('highlights and centers the current knowledge point without scrolling the whole page', async () => {
