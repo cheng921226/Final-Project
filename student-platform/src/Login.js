@@ -4,6 +4,11 @@ import BrandMark from './BrandMark';
 import { useNavigate, useLocation } from "react-router-dom";
 
 const API_URL = "http://127.0.0.1:8000";
+const LOGIN_MESSAGES = {
+    invalid_credentials: "電子信箱或密碼無法驗證，請確認使用的是平台帳號。",
+    email_not_confirmed: "電子信箱尚未驗證，請先完成驗證再登入。",
+    login_rejected: "目前無法登入此帳號，請聯絡平台管理員。",
+};
 
 export default function Login({ setToken }) {
     const [email, setEmail] = useState("");
@@ -23,14 +28,23 @@ export default function Login({ setToken }) {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    email,
+                    email: email.trim(),
                     password,
                 }),
             });
 
             if (!res.ok) {
-                const err = await res.json();
-                throw new Error("登入失敗" || err.detail);
+                const { detail } = await res.json().catch(() => ({}));
+                if (res.status === 422) {
+                    setError("請檢查電子信箱格式，例如 name@example.com。");
+                } else if (res.status === 429) {
+                    setError("登入嘗試過於頻繁，請稍後再試。");
+                } else if (res.status >= 500) {
+                    setError("登入服務暫時無法使用，請稍後再試。");
+                } else {
+                    setError(LOGIN_MESSAGES[detail] || "登入失敗，請確認帳號資料後再試。");
+                }
+                return;
             }
 
             const data = await res.json();
@@ -39,8 +53,8 @@ export default function Login({ setToken }) {
             localStorage.setItem("refresh_token", data.refresh_token);
             setToken(data.access_token);
             navigate(redirectTo, { replace: true });
-        } catch (err) {
-            setError(err.message);
+        } catch {
+            setError("無法完成登入，請確認後端服務已啟動後再試。");
         }
     }
 
@@ -85,7 +99,7 @@ export default function Login({ setToken }) {
                 </label>
 
                 {error && (
-                    <p className="auth-error">
+                    <p className="auth-error" role="alert">
                         {error}
                     </p>
                 )}

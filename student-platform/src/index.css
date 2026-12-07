@@ -3560,11 +3560,17 @@ a {
   background: linear-gradient(145deg, #ffffff 20%, #f1f2ff 100%);
 }
 
+.knowledge-back-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 15px;
+}
+
 .knowledge-back-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 15px;
   color: #696fc0;
   font-size: 11px;
   font-weight: 800;

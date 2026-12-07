@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 
 const API_URL = 'http://127.0.0.1:8000';
 
@@ -43,7 +43,12 @@ function lectureTitle(lecture) {
   return lecture?.title || lecture?.course_name || '未命名小節';
 }
 
-function ReviewKnowledgePoint({ point, courseId }) {
+function reviewPointId(point, list) {
+  return `review-${list}-${point.lecture_id}-${point.id}`;
+}
+
+function ReviewKnowledgePoint({ point, courseId, list = 'personal' }) {
+  const id = reviewPointId(point, list);
   return (
     <div className={`review-item${point.review_status ? ` review-item-${point.review_status}` : ''}`}>
       <small>
@@ -57,8 +62,12 @@ function ReviewKnowledgePoint({ point, courseId }) {
         && point.start_time !== '' && Number.isFinite(Number(point.start_time))
         && Number(point.start_time) >= 0 && (
           <Link
+            id={id}
             className="review-watch-segment fx-34"
-            to={`/course/${courseId}/lecture/${point.lecture_id}?t=${Number(point.start_time)}`}
+            to={`/course/${courseId}/lecture/${point.lecture_id}?${new URLSearchParams({
+              t: Number(point.start_time),
+              reviewPoint: id,
+            })}`}
             aria-label={`前往：${point.title}`}
           >
             <span className="btn-label">前往</span>
@@ -123,6 +132,8 @@ function GlidingTabs({ tabs, value, onChange }) {
 
 function ReviewMode() {
   const [searchParams] = useSearchParams();
+  const { hash } = useLocation();
+  const returnPoint = hash.slice(1);
   const requestedCourseId = searchParams.get('course') || '';
   const token = localStorage.getItem('access_token');
   const [courses, setCourses] = useState([]);
@@ -145,12 +156,13 @@ function ReviewMode() {
   const [practiceMastery, setPracticeMastery] = useState(null);
   const [wrongFilter, setWrongFilter] = useState('pending');
   const [showAllRecommendations, setShowAllRecommendations] = useState(false);
-  const [showClassRecommendations, setShowClassRecommendations] = useState(false);
+  const [showClassRecommendations, setShowClassRecommendations] = useState(() => returnPoint.startsWith('review-class-'));
   const [classReviewData, setClassReviewData] = useState(null);
   const [classReviewLoading, setClassReviewLoading] = useState(false);
   const [classReviewError, setClassReviewError] = useState('');
   const [classReviewRetry, setClassReviewRetry] = useState(0);
   const headingRef = useRef(null);
+  const restoredPointRef = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -283,12 +295,28 @@ function ReviewMode() {
   const pendingWrong = wrongQuestions.filter(item => item.retest_status !== 'mastered');
   const visibleWrong = wrongFilter === 'pending' ? pendingWrong : wrongQuestions;
   const answeredCount = Object.keys(retestAnswers).length;
-  const recommendations = [...(reviewData?.recommended_knowledge_points || [])].sort(
-    (left, right) => Number(left.review_status === 'consolidate') - Number(right.review_status === 'consolidate')
+  const recommendations = useMemo(
+    () => [...(reviewData?.recommended_knowledge_points || [])].sort(
+      (left, right) => Number(left.review_status === 'consolidate') - Number(right.review_status === 'consolidate')
+    ),
+    [reviewData]
   );
   const visibleRecommendations = showAllRecommendations ? recommendations : recommendations.slice(0, 5);
   const reinforcementCount = recommendations.filter(point => point.review_status === 'needs_reinforcement').length;
   const consolidationCount = recommendations.filter(point => point.review_status === 'consolidate').length;
+
+  useEffect(() => {
+    if (!returnPoint || courseId !== requestedCourseId || restoredPointRef.current === returnPoint) return;
+
+    const link = document.getElementById(returnPoint);
+    if (link) {
+      restoredPointRef.current = returnPoint;
+      link.focus({ preventScroll: true });
+      link.scrollIntoView?.({ block: 'center' });
+    } else if (!showAllRecommendations && recommendations.findIndex(point => reviewPointId(point, 'personal') === returnPoint) >= 5) {
+      setShowAllRecommendations(true);
+    }
+  }, [returnPoint, courseId, requestedCourseId, recommendations, showAllRecommendations, classReviewData]);
 
   function clearRetest() {
     setRetestSession(null);
@@ -297,6 +325,7 @@ function ReviewMode() {
   }
 
   function selectCourse(id) {
+    restoredPointRef.current = returnPoint;
     setCourseId(id);
     setReviewData(null);
     setReviewLoading(Boolean(id && token));
@@ -586,6 +615,7 @@ function ReviewMode() {
                           <ReviewKnowledgePoint
                             key={point.id}
                             courseId={courseId}
+                            list="class"
                             point={{
                               ...point,
                               reason: `${point.student_count} 人作答，首次答題共 ${point.answer_count} 題次，其中 ${point.wrong_count} 題次答錯（${formatPercent(point.wrong_rate, 2)}）。`,

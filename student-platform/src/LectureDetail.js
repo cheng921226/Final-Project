@@ -222,7 +222,9 @@ async function saveProgress(lectureId, lastPosition, watchedSeconds, totalDurati
 function LectureDetail() {
   const { id, lectureId } = useParams();
   const { hash, search } = useLocation();
-  const requestedTime = new URLSearchParams(search).get('t');
+  const searchParams = new URLSearchParams(search);
+  const requestedTime = searchParams.get('t');
+  const reviewPoint = searchParams.get('reviewPoint');
   const requestedStart = requestedTime !== null && requestedTime.trim() !== ''
     && Number.isFinite(Number(requestedTime)) && Number(requestedTime) >= 0
     ? Number(requestedTime) : null;
@@ -1828,10 +1830,21 @@ function LectureDetail() {
         {/* 左側：知識點清單與課堂練習 */}
         <aside className="knowledge-aside w-60 flex-shrink-0 bg-white border-r border-slate-200 flex flex-col">
           <div className="knowledge-aside-header flex-shrink-0">
-            <Link to={`/course/${id}`} className="knowledge-back-link">
-              <span aria-hidden="true">←</span>
-              返回課程
-            </Link>
+            <div className="knowledge-back-links">
+              <Link to={`/course/${id}`} className="knowledge-back-link">
+                <span aria-hidden="true">←</span>
+                返回課程
+              </Link>
+              {reviewPoint && (
+                <Link
+                  to={{ pathname: '/review', search: `?${new URLSearchParams({ course: id })}`, hash: `#${reviewPoint}` }}
+                  className="knowledge-back-link"
+                >
+                  <span aria-hidden="true">←</span>
+                  返回複習中心
+                </Link>
+              )}
+            </div>
             <div className="knowledge-heading">
               <span className="knowledge-heading-icon" aria-hidden="true">知</span>
               <div>
