@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 
-const API_URL = 'http://127.0.0.1:8000';
+const API_URL = 'https://final-project-hc7h.onrender.com';
 
 function formatTime(seconds) {
   if (seconds === null || seconds === undefined || Number.isNaN(Number(seconds))) {
@@ -59,20 +59,20 @@ function ReviewKnowledgePoint({ point, courseId, list = 'personal' }) {
       <div className="review-item-heading">
         <strong>{point.title}</strong>
         {point.lecture_id != null && point.start_time != null
-        && point.start_time !== '' && Number.isFinite(Number(point.start_time))
-        && Number(point.start_time) >= 0 && (
-          <Link
-            id={id}
-            className="review-watch-segment fx-34"
-            to={`/course/${courseId}/lecture/${point.lecture_id}?${new URLSearchParams({
-              t: Number(point.start_time),
-              reviewPoint: id,
-            })}`}
-            aria-label={`前往：${point.title}`}
-          >
-            <span className="btn-label">前往</span>
-          </Link>
-        )}
+          && point.start_time !== '' && Number.isFinite(Number(point.start_time))
+          && Number(point.start_time) >= 0 && (
+            <Link
+              id={id}
+              className="review-watch-segment fx-34"
+              to={`/course/${courseId}/lecture/${point.lecture_id}?${new URLSearchParams({
+                t: Number(point.start_time),
+                reviewPoint: id,
+              })}`}
+              aria-label={`前往：${point.title}`}
+            >
+              <span className="btn-label">前往</span>
+            </Link>
+          )}
       </div>
       <p>{point.description}</p>
       <em>{point.reason}</em>

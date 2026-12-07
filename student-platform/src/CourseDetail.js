@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 
-const API_URL = 'http://127.0.0.1:8000';
+const API_URL = 'https://final-project-hc7h.onrender.com';
 const COURSE_DETAIL_CACHE_TTL_MS = 60_000;
 const courseDetailCache = new Map();
 
@@ -28,7 +28,7 @@ function CourseDetail() {
       .then(counts => {
         if (!controller.signal.aborted) setPendingQuestions({ cacheKey, counts });
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => controller.abort();
   }, [cacheKey, id, token]);
 
@@ -153,50 +153,50 @@ function CourseDetail() {
               return (
                 <Link to={`/course/${id}/lecture/${lecture.id}`} key={lecture.id}>
                   <div className="lecture-card">
-                      <div className="lecture-info">
-                        <span className="lecture-number">
-                          {index + 1}
-                        </span>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h3 className="lecture-title">
-                              {lecture.course_name ?? lecture.title ?? `第 ${index + 1} 小節`}
-                            </h3>
-                            {progress?.completed && (
-                              <span className="flex items-center justify-center w-5 h-5 bg-green-100 rounded-full flex-shrink-0" title="已完成">
-                                <svg className="w-3 h-3 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                </svg>
-                              </span>
-                            )}
-                          </div>
-                          <p className="lecture-subtitle">
-                            {lecture.status === 'failed' ? '影片上傳失敗' : '影片已上傳'}
-                          </p>
+                    <div className="lecture-info">
+                      <span className="lecture-number">
+                        {index + 1}
+                      </span>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="lecture-title">
+                            {lecture.course_name ?? lecture.title ?? `第 ${index + 1} 小節`}
+                          </h3>
+                          {progress?.completed && (
+                            <span className="flex items-center justify-center w-5 h-5 bg-green-100 rounded-full flex-shrink-0" title="已完成">
+                              <svg className="w-3 h-3 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                              </svg>
+                            </span>
+                          )}
                         </div>
+                        <p className="lecture-subtitle">
+                          {lecture.status === 'failed' ? '影片上傳失敗' : '影片已上傳'}
+                        </p>
                       </div>
+                    </div>
 
-                      <div className="lecture-status-stack">
-                        <div className="lecture-state">
-                          {!progress?.completed && (progress ? (
-                            <div>
-                              <div className="progress-copy">{progress.percent}%</div>
-                              <div className="progress-track">
-                                <div
-                                  className="progress-fill"
-                                  style={{ width: `${progress.percent}%` }}
-                                />
-                              </div>
+                    <div className="lecture-status-stack">
+                      <div className="lecture-state">
+                        {!progress?.completed && (progress ? (
+                          <div>
+                            <div className="progress-copy">{progress.percent}%</div>
+                            <div className="progress-track">
+                              <div
+                                className="progress-fill"
+                                style={{ width: `${progress.percent}%` }}
+                              />
                             </div>
-                          ) : (
-                            <span className="progress-copy">尚未觀看</span>
-                          ))}
-                          <span className="card-arrow">→</span>
-                        </div>
-                        {pending > 0 && (
-                          <span className="lecture-pending-questions">有 {pending} 題跳題待作答</span>
-                        )}
+                          </div>
+                        ) : (
+                          <span className="progress-copy">尚未觀看</span>
+                        ))}
+                        <span className="card-arrow">→</span>
                       </div>
+                      {pending > 0 && (
+                        <span className="lecture-pending-questions">有 {pending} 題跳題待作答</span>
+                      )}
+                    </div>
                   </div>
                 </Link>
               );

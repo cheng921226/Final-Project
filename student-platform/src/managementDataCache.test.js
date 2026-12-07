@@ -23,7 +23,7 @@ test('caches GET data separately per token and invalidates after successful writ
     .mockResolvedValueOnce(jsonResponse({ value: 'write complete' }))
     .mockResolvedValueOnce(jsonResponse({ value: 'fresh response' }));
   global.fetch = fetchMock;
-  const url = 'http://127.0.0.1:8000/teacher/course-management';
+  const url = 'https://final-project-hc7h.onrender.com/teacher/course-management';
 
   const firstUserOptions = { headers: { Authorization: 'Bearer first-user' } };
   await managementFetch(url, firstUserOptions);
@@ -46,7 +46,7 @@ test('does not cache requests explicitly marked as volatile', async () => {
   const fetchMock = jest.fn()
     .mockResolvedValue(jsonResponse({ status: 'processing' }));
   global.fetch = fetchMock;
-  const url = 'http://127.0.0.1:8000/teacher/course-management/job-statuses';
+  const url = 'https://final-project-hc7h.onrender.com/teacher/course-management/job-statuses';
 
   await managementFetch(url, { managementCache: false });
   await managementFetch(url, { managementCache: false });
@@ -60,7 +60,7 @@ test('expires cached data after 60 seconds', async () => {
     .mockResolvedValueOnce(jsonResponse({ value: 'refreshed' }));
   global.fetch = fetchMock;
   const now = jest.spyOn(Date, 'now').mockReturnValue(1_000);
-  const url = 'http://127.0.0.1:8000/teacher/analytics';
+  const url = 'https://final-project-hc7h.onrender.com/teacher/analytics';
 
   await managementFetch(url);
   now.mockReturnValue(61_000);

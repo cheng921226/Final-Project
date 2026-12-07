@@ -127,7 +127,7 @@ test('students see only their enrolled published courses without status or analy
   expect(screen.getByRole('link', { name: '複習中心' })).toHaveAttribute('href', '/review?course=12');
   expect(global.fetch).toHaveBeenCalledTimes(2);
   expect(global.fetch).toHaveBeenCalledWith(
-    'http://127.0.0.1:8000/courses',
+    'https://final-project-hc7h.onrender.com/courses',
     expect.objectContaining({
       headers: { Authorization: 'Bearer test-token' },
     })

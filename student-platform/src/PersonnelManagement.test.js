@@ -104,7 +104,7 @@ test('imports an Excel roster and preserves text student numbers and row errors'
   expect(screen.getByText('bad@example.com')).toBeInTheDocument();
   expect(screen.getByText('找不到班級')).toBeInTheDocument();
   expect(global.fetch).toHaveBeenCalledWith(
-    'http://127.0.0.1:8000/campus/personnel/import.csv',
+    'https://final-project-hc7h.onrender.com/campus/personnel/import.csv',
     expect.objectContaining({ method: 'POST', body: expect.any(FormData) })
   );
   const upload = global.fetch.mock.calls.find(([url]) => url.endsWith('/import.csv'))[1].body.get('file');
@@ -140,11 +140,11 @@ test('creates and removes an empty class from personnel management', async () =>
   expect(await screen.findByText('已刪除班級')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: '刪除班級 資訊一乙' })).not.toBeInTheDocument();
   expect(global.fetch).toHaveBeenCalledWith(
-    'http://127.0.0.1:8000/campus/personnel/classes',
+    'https://final-project-hc7h.onrender.com/campus/personnel/classes',
     expect.objectContaining({ method: 'POST', body: JSON.stringify({ name: '資訊一乙' }) })
   );
   expect(global.fetch).toHaveBeenCalledWith(
-    'http://127.0.0.1:8000/campus/personnel/classes/2',
+    'https://final-project-hc7h.onrender.com/campus/personnel/classes/2',
     expect.objectContaining({ method: 'DELETE' })
   );
 });

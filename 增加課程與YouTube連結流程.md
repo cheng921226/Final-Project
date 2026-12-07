@@ -31,7 +31,7 @@ uvicorn main:app --host 127.0.0.1 --port 8000
 瀏覽器打開：
 
 ```text
-http://127.0.0.1:8000/docs
+https://final-project-hc7h.onrender.com/docs
 ```
 
 Docs 會列出目前後端已經建立好的 API。
@@ -194,7 +194,7 @@ http://127.0.0.1:3000/
 如果不想用 Docs，也可以直接在終端機打：
 
 ```bash
-curl -X POST "http://127.0.0.1:8000/lectures/5/ai-pipeline-youtube" \
+curl -X POST "https://final-project-hc7h.onrender.com/lectures/5/ai-pipeline-youtube" \
   -H "Content-Type: application/json" \
   -d '{
     "url": "https://www.youtube.com/watch?v=影片ID",

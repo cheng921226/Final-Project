@@ -3,7 +3,7 @@ import AuthStory from './AuthStory';
 import BrandMark from './BrandMark';
 import { useNavigate, useLocation } from "react-router-dom";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://final-project-hc7h.onrender.com";
 const LOGIN_MESSAGES = {
     invalid_credentials: "電子信箱或密碼無法驗證，請確認使用的是平台帳號。",
     email_not_confirmed: "電子信箱尚未驗證，請先完成驗證再登入。",

@@ -77,7 +77,7 @@ test('keeps a disabled question visible and re-enables it from the same action p
     fireEvent.click(openButton);
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(
-      'http://127.0.0.1:8000/teacher/final-assessment/questions/8',
+      'https://final-project-hc7h.onrender.com/teacher/final-assessment/questions/8',
       expect.objectContaining({
         method: 'PATCH',
         body: JSON.stringify({ is_active: true }),

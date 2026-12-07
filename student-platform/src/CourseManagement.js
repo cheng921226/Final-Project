@@ -5,7 +5,7 @@ import { CreditSettingsForm } from './CreditSettings';
 import ReorderableLectureList from './ReorderableLectureList';
 import { managementFetch as fetch } from './managementDataCache';
 
-const API_URL = 'http://127.0.0.1:8000';
+const API_URL = 'https://final-project-hc7h.onrender.com';
 
 const STATUS_LABELS = {
   draft: '草稿',
@@ -534,11 +534,13 @@ export default function CourseManagement() {
     const originalIds = selectedCourse.lectures.map(item => item.id);
     const selectedId = selectedCourse.id;
     function applyOrder(ids) {
-      setData(current => ({ ...current, courses: current.courses.map(course => {
-        if (course.id !== selectedId) return course;
-        const byId = new Map(course.lectures.map(lecture => [lecture.id, lecture]));
-        return { ...course, lectures: ids.map(id => byId.get(id)).filter(Boolean) };
-      }) }));
+      setData(current => ({
+        ...current, courses: current.courses.map(course => {
+          if (course.id !== selectedId) return course;
+          const byId = new Map(course.lectures.map(lecture => [lecture.id, lecture]));
+          return { ...course, lectures: ids.map(id => byId.get(id)).filter(Boolean) };
+        })
+      }));
     }
     applyOrder(lectureIds);
     setBusyKey('order');
@@ -835,20 +837,20 @@ export default function CourseManagement() {
 
         <CreditSettingsDialog open={creditSettingsOpen} onClose={closeCreditSettings}>
           {creditSettingsOpen && (
-          <CreditSettingsForm
-            key={selectedCourse.id}
-            course={selectedCourse}
-            token={token}
-            embedded
-            onDirtyChange={setCreditSettingsDirty}
-            onSavingChange={setCreditSettingsSaving}
-            onSaved={(savedCourseId, settings) => setData(current => ({
-              ...current,
-              courses: current.courses.map(course =>
-                course.id === savedCourseId ? { ...course, ...settings } : course
-              ),
-            }))}
-          />
+            <CreditSettingsForm
+              key={selectedCourse.id}
+              course={selectedCourse}
+              token={token}
+              embedded
+              onDirtyChange={setCreditSettingsDirty}
+              onSavingChange={setCreditSettingsSaving}
+              onSaved={(savedCourseId, settings) => setData(current => ({
+                ...current,
+                courses: current.courses.map(course =>
+                  course.id === savedCourseId ? { ...course, ...settings } : course
+                ),
+              }))}
+            />
           )}
         </CreditSettingsDialog>
 
@@ -906,9 +908,9 @@ export default function CourseManagement() {
                 const [component, label] = action;
                 const hint = item.unavailable ? item.unavailable
                   : item.queued ? '已排入佇列'
-                  : item.busy ? '請等待目前的操作完成'
-                  : component !== 'transcript' && !content.transcript ? '需要先有逐字稿'
-                  : `重新產生${label}`;
+                    : item.busy ? '請等待目前的操作完成'
+                      : component !== 'transcript' && !content.transcript ? '需要先有逐字稿'
+                        : `重新產生${label}`;
                 return (
                   <button
                     key={item.key}
@@ -973,7 +975,7 @@ export default function CourseManagement() {
               </article>;
             }}
           </ReorderableLectureList>
-            {!selectedCourse.lectures?.length && <div className="teacher-empty compact">這門課目前沒有小節，請先新增課程影片。</div>}
+          {!selectedCourse.lectures?.length && <div className="teacher-empty compact">這門課目前沒有小節，請先新增課程影片。</div>}
         </section>
       </>}
     </div>

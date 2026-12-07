@@ -103,7 +103,7 @@ test('generates a transcript from a YouTube lesson with no transcript', async ()
       },
     }));
   const confirm = jest.spyOn(window, 'confirm').mockReturnValue(true);
-  const alert = jest.spyOn(window, 'alert').mockImplementation(() => {});
+  const alert = jest.spyOn(window, 'alert').mockImplementation(() => { });
   renderManagement();
 
   for (const label of ['摘要', '知識點', '心智圖', '題目']) {
@@ -133,20 +133,24 @@ test('polls regeneration progress and ignores old completed states while waiting
   localStorage.setItem('access_token', 'campus-token');
   const managementResponse = {
     actor: { id: 99, role: 'campus' },
-    courses: [{ ...baseCourse, lectures: [{
-      id: 48,
-      title: '搜尋演算法',
-      content_status: { transcript: true, generation_status: { summary: { status: 'completed' } } },
-    }] }],
+    courses: [{
+      ...baseCourse, lectures: [{
+        id: 48,
+        title: '搜尋演算法',
+        content_status: { transcript: true, generation_status: { summary: { status: 'completed' } } },
+      }]
+    }],
     teachers: [],
   };
   let finishRequest;
   let polledStatus = 'completed';
   global.fetch = jest.fn(url => {
     if (url.endsWith('/regenerate')) return new Promise(resolve => { finishRequest = resolve; });
-    return Promise.resolve({ ok: true, json: async () => url.endsWith('/job-statuses')
-      ? { lectures: [{ id: 48, generation_status: { summary: { status: polledStatus } } }] }
-      : managementResponse });
+    return Promise.resolve({
+      ok: true, json: async () => url.endsWith('/job-statuses')
+        ? { lectures: [{ id: 48, generation_status: { summary: { status: polledStatus } } }] }
+        : managementResponse
+    });
   });
   const confirm = jest.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true);
   renderManagement();
@@ -414,7 +418,7 @@ test('edits the selected course credit settings directly and warns before discar
   fireEvent.click(screen.getByRole('button', { name: '儲存學分設定' }));
   expect(await screen.findByText('學分設定已更新。')).toBeInTheDocument();
   expect(global.fetch).toHaveBeenCalledWith(
-    'http://127.0.0.1:8000/teacher/courses/1/credit-settings',
+    'https://final-project-hc7h.onrender.com/teacher/courses/1/credit-settings',
     expect.objectContaining({ method: 'PUT', body: expect.stringContaining('"completion_threshold":85') })
   );
   expect(restoredThreshold).toHaveValue(85);
@@ -535,7 +539,7 @@ test('requires two confirmations before permanently deleting a course', async ()
   expect(window.confirm).toHaveBeenCalledTimes(2);
   expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('學生作答、學習進度與學分紀錄'));
   expect(global.fetch).toHaveBeenCalledWith(
-    'http://127.0.0.1:8000/teacher/course-management/courses/1',
+    'https://final-project-hc7h.onrender.com/teacher/course-management/courses/1',
     expect.objectContaining({ method: 'DELETE' })
   );
   expect(await screen.findByText('「資料結構」及相關資料已永久刪除。')).toBeInTheDocument();
@@ -572,7 +576,7 @@ test('requires two confirmations before permanently deleting a lecture', async (
   expect(window.confirm).toHaveBeenCalledTimes(2);
   expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('學生作答與觀看紀錄'));
   expect(global.fetch).toHaveBeenCalledWith(
-    'http://127.0.0.1:8000/teacher/course-management/lectures/48',
+    'https://final-project-hc7h.onrender.com/teacher/course-management/lectures/48',
     expect.objectContaining({ method: 'DELETE' })
   );
   expect(await screen.findByText('「搜尋演算法」及相關資料已永久刪除。')).toBeInTheDocument();
@@ -628,13 +632,19 @@ test.each(['pending', 'processing'])('automatically shows interrupted %s jobs an
     ok: true,
     json: async () => url.endsWith('/job-statuses')
       ? { lectures: [{ id: 48, generation_status: { summary: { status: 'failed', error_message: error } } }] }
-      : { actor: { role: 'campus' }, courses: [{ ...baseCourse, lectures: [{
-        id: 48,
-        title: '搜尋演算法',
-        content_status: { transcript: true, generation_status: {
-          summary: { status: initialStatus, updated_at: '2026-11-23T00:00:00Z' },
-        } },
-      }] }] },
+      : {
+        actor: { role: 'campus' }, courses: [{
+          ...baseCourse, lectures: [{
+            id: 48,
+            title: '搜尋演算法',
+            content_status: {
+              transcript: true, generation_status: {
+                summary: { status: initialStatus, updated_at: '2026-11-23T00:00:00Z' },
+              }
+            },
+          }]
+        }]
+      },
   }));
   renderManagement();
   fireEvent.click(await screen.findByRole('button', { name: '搜尋演算法' }));

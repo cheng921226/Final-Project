@@ -122,7 +122,7 @@ test('shows pending AI questions and publishes the latest batch', async () => {
 
   expect(window.confirm).toHaveBeenCalled();
   expect(global.fetch).toHaveBeenCalledWith(
-    'http://127.0.0.1:8000/teacher/lectures/7/questions/publish-pending',
+    'https://final-project-hc7h.onrender.com/teacher/lectures/7/questions/publish-pending',
     expect.objectContaining({ method: 'POST' })
   );
   expect(await screen.findByText('已發布 1 題，學生現在可以看到新版題目。')).toBeInTheDocument();
@@ -336,7 +336,7 @@ test('unpublishes a published question and updates the review list', async () =>
 
   expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('學生將不會看到這題'));
   expect(global.fetch).toHaveBeenLastCalledWith(
-    'http://127.0.0.1:8000/teacher/questions/5/unpublish',
+    'https://final-project-hc7h.onrender.com/teacher/questions/5/unpublish',
     expect.objectContaining({ method: 'POST' })
   );
   expect(await screen.findByText('題目已設為未發布，仍保留在題目列表。')).toBeInTheDocument();
@@ -392,10 +392,12 @@ test('labels linked extensions, filters by type and reflects the original public
     question_text: '什麼情況適合用堆疊？', source_timestamp: null,
   };
   global.fetch = jest.fn()
-    .mockResolvedValueOnce({ ok: true, json: async () => ({
-      ...reviewData,
-      courses: [{ ...course, lectures: [{ ...lecture, questions: [original, extension] }] }],
-    }) })
+    .mockResolvedValueOnce({
+      ok: true, json: async () => ({
+        ...reviewData,
+        courses: [{ ...course, lectures: [{ ...lecture, questions: [original, extension] }] }],
+      })
+    })
     .mockResolvedValueOnce({ ok: true, json: async () => ({ ...original, status: 'published' }) });
   const confirm = jest.spyOn(window, 'confirm').mockReturnValue(true);
   renderReview();

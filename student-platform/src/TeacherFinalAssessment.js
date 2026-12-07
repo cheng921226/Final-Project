@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import SearchableCourseSelect from './SearchableCourseSelect';
 import { managementFetch as fetch } from './managementDataCache';
 
-const API_URL = 'http://127.0.0.1:8000';
+const API_URL = 'https://final-project-hc7h.onrender.com';
 const EMPTY_FORM = {
   id: null,
   question_text: '',
