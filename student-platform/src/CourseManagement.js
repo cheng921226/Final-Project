@@ -5,7 +5,7 @@ import { CreditSettingsForm } from './CreditSettings';
 import ReorderableLectureList from './ReorderableLectureList';
 import { managementFetch as fetch } from './managementDataCache';
 
-import API_URL from './apiConfig';
+const API_URL = 'https://final-project-hc7h.onrender.com';
 
 const STATUS_LABELS = {
   draft: '草稿',

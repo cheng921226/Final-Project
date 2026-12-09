@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import API_URL from './apiConfig';
+const API_URL = 'https://final-project-hc7h.onrender.com';
 
 function progressStyle(value) {
   return { width: `${Math.max(0, Math.min(Number(value) || 0, 100))}%` };

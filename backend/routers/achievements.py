@@ -1,5 +1,4 @@
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from database.supabase import supabase_admin
@@ -218,27 +217,24 @@ def get_student_achievements(
     courses = []
     lectures = []
     if enrolled_course_ids:
-        with ThreadPoolExecutor(max_workers=2) as executor:
-            courses_future = executor.submit(
-                lambda: supabase_admin.table("courses")
-                .select("*")
-                .in_("id", enrolled_course_ids)
-                .order("id")
-                .execute()
-                .data
-                or []
-            )
-            lectures_future = executor.submit(
-                lambda: supabase_admin.table("lectures")
-                .select("*")
-                .in_("course_id", enrolled_course_ids)
-                .order("id")
-                .execute()
-                .data
-                or []
-            )
-            courses = courses_future.result()
-            lectures = lectures_future.result()
+        courses = (
+            supabase_admin.table("courses")
+            .select("*")
+            .in_("id", enrolled_course_ids)
+            .order("id")
+            .execute()
+            .data
+            or []
+        )
+        lectures = (
+            supabase_admin.table("lectures")
+            .select("*")
+            .in_("course_id", enrolled_course_ids)
+            .order("id")
+            .execute()
+            .data
+            or []
+        )
     lecture_ids = [row["id"] for row in lectures if row.get("id") is not None]
     course_ids = [row["id"] for row in courses if row.get("id") is not None]
 
@@ -259,39 +255,35 @@ def get_student_achievements(
     final_questions = []
     if course_ids:
         try:
-            with ThreadPoolExecutor(max_workers=3) as executor:
-                final_attempts_future = executor.submit(
-                    lambda: context.database.table("final_assessment_attempts")
-                    .select("*")
-                    .eq("student_id", student_id)
-                    .in_("course_id", course_ids)
-                    .order("attempt_number")
-                    .execute()
-                    .data
-                    or []
-                )
-                certificates_future = executor.submit(
-                    lambda: context.database.table("course_certifications")
-                    .select("*")
-                    .eq("student_id", student_id)
-                    .in_("course_id", course_ids)
-                    .execute()
-                    .data
-                    or []
-                )
-                final_questions_future = executor.submit(
-                    lambda: supabase_admin.table("final_assessment_questions")
-                    .select("id, course_id")
-                    .in_("course_id", course_ids)
-                    .eq("is_active", True)
-                    .execute()
-                    .data
-                    or []
-                )
-                final_attempts = final_attempts_future.result()
-                certificates = certificates_future.result()
-                final_questions = final_questions_future.result()
+            final_attempts = (
+                context.database.table("final_assessment_attempts")
+                .select("*")
+                .eq("student_id", student_id)
+                .in_("course_id", course_ids)
+                .order("attempt_number")
+                .execute()
+                .data
+                or []
+            )
+            certificates = (
+                context.database.table("course_certifications")
+                .select("*")
+                .eq("student_id", student_id)
+                .in_("course_id", course_ids)
+                .execute()
+                .data
+                or []
+            )
             certificates = [row for row in certificates if row.get("final_attempt_id")]
+            final_questions = (
+                supabase_admin.table("final_assessment_questions")
+                .select("id, course_id")
+                .in_("course_id", course_ids)
+                .eq("is_active", True)
+                .execute()
+                .data
+                or []
+            )
         except APIError as exc:
             if exc.code in {"PGRST204", "PGRST205"}:
                 raise HTTPException(

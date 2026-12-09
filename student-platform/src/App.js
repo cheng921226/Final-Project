@@ -1,39 +1,25 @@
-import React, { lazy, Suspense, useState } from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from './Layout';
-
-const Home = lazy(() => import('./Home'));
-const CourseDetail = lazy(() => import('./CourseDetail'));
-const LectureDetail = lazy(() => import('./LectureDetail'));
-const Login = lazy(() => import('./Login'));
-const Register = lazy(() => import('./Register'));
-const Profile = lazy(() => import('./Profile'));
-const ReviewMode = lazy(() => import('./ReviewMode'));
-const TeacherDashboard = lazy(() => import('./TeacherDashboard'));
-const QuestionReview = lazy(() => import('./QuestionReview'));
-const Achievements = lazy(() => import('./Achievements'));
-const CourseUpload = lazy(() => import('./CourseUpload'));
-const CreditSettings = lazy(() => import('./CreditSettings'));
-const FinalAssessment = lazy(() => import('./FinalAssessment'));
-const TeacherFinalAssessment = lazy(() => import('./TeacherFinalAssessment'));
-const Certificate = lazy(() => import('./Certificate'));
-const CourseManagement = lazy(() => import('./CourseManagement'));
-const PersonnelManagement = lazy(() => import('./PersonnelManagement'));
-const ResetPassword = lazy(() => import('./ResetPassword'));
-const EnrollmentManagement = lazy(() => import('./EnrollmentManagement'));
-
-function RouteLoading() {
-  return (
-    <div className="teacher-state" role="status" aria-live="polite">
-      <div className="teacher-loader" />
-      <p>載入頁面中…</p>
-    </div>
-  );
-}
-
-function LazyPage({ component: Component, ...props }) {
-  return <Suspense fallback={<RouteLoading />}><Component {...props} /></Suspense>;
-}
+import Home from './Home';
+import CourseDetail from './CourseDetail';
+import LectureDetail from './LectureDetail';
+import Login from './Login';
+import Register from './Register';
+import Profile from './Profile';
+import ReviewMode from './ReviewMode';
+import TeacherDashboard from './TeacherDashboard';
+import QuestionReview from './QuestionReview';
+import Achievements from './Achievements';
+import CourseUpload from './CourseUpload';
+import CreditSettings from './CreditSettings';
+import FinalAssessment from './FinalAssessment';
+import TeacherFinalAssessment from './TeacherFinalAssessment';
+import Certificate from './Certificate';
+import CourseManagement from './CourseManagement';
+import PersonnelManagement from './PersonnelManagement';
+import ResetPassword from './ResetPassword';
+import EnrollmentManagement from './EnrollmentManagement';
 
 function RequireAuth({ children }) {
   const location = useLocation();
@@ -53,25 +39,25 @@ export default function App() {
     <Router>
       <Routes>
         <Route path="/" element={<Layout token={token} setToken={setToken} />}>
-          <Route index element={<LazyPage component={Home} token={token} />} />
-          <Route path="course/:id" element={<RequireAuth><LazyPage component={CourseDetail} /></RequireAuth>} />
-          <Route path="course/:id/lecture/:lectureId" element={<RequireAuth><LazyPage component={LectureDetail} /></RequireAuth>} />
-          <Route path="course/:id/final-assessment" element={<RequireAuth><LazyPage component={FinalAssessment} /></RequireAuth>} />
-          <Route path="login" element={<LazyPage component={Login} setToken={setToken} />} />
-          <Route path="register" element={<LazyPage component={Register} />} />
-          <Route path="reset-password" element={<LazyPage component={ResetPassword} />} />
-          <Route path="profile" element={<LazyPage component={Profile} />} />
-          <Route path="review" element={<LazyPage component={ReviewMode} />} />
-          <Route path="achievements" element={<LazyPage component={Achievements} />} />
-          <Route path="certificate/:courseId" element={<LazyPage component={Certificate} />} />
-          <Route path="teacher" element={<LazyPage component={TeacherDashboard} />} />
-          <Route path="teacher/upload" element={<LazyPage component={CourseUpload} />} />
-          <Route path="teacher/questions" element={<LazyPage component={QuestionReview} />} />
-          <Route path="teacher/final-assessment" element={<LazyPage component={TeacherFinalAssessment} />} />
-          <Route path="teacher/credits" element={<LazyPage component={CreditSettings} />} />
-          <Route path="teacher/courses" element={<LazyPage component={CourseManagement} />} />
-          <Route path="campus/personnel" element={<RequireAuth><LazyPage component={PersonnelManagement} /></RequireAuth>} />
-          <Route path="campus/enrollments" element={<RequireAuth><LazyPage component={EnrollmentManagement} /></RequireAuth>} />
+          <Route index element={<Home token={token} />} />
+          <Route path="course/:id" element={<RequireAuth><CourseDetail /></RequireAuth>} />
+          <Route path="course/:id/lecture/:lectureId" element={<RequireAuth><LectureDetail /></RequireAuth>} />
+          <Route path="course/:id/final-assessment" element={<RequireAuth><FinalAssessment /></RequireAuth>} />
+          <Route path="login" element={<Login setToken={setToken} />} />
+          <Route path="register" element={<Register />} />
+          <Route path="reset-password" element={<ResetPassword />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="review" element={<ReviewMode />} />
+          <Route path="achievements" element={<Achievements />} />
+          <Route path="certificate/:courseId" element={<Certificate />} />
+          <Route path="teacher" element={<TeacherDashboard />} />
+          <Route path="teacher/upload" element={<CourseUpload />} />
+          <Route path="teacher/questions" element={<QuestionReview />} />
+          <Route path="teacher/final-assessment" element={<TeacherFinalAssessment />} />
+          <Route path="teacher/credits" element={<CreditSettings />} />
+          <Route path="teacher/courses" element={<CourseManagement />} />
+          <Route path="campus/personnel" element={<RequireAuth><PersonnelManagement /></RequireAuth>} />
+          <Route path="campus/enrollments" element={<RequireAuth><EnrollmentManagement /></RequireAuth>} />
         </Route>
       </Routes>
     </Router>

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { managementFetch as fetch } from './managementDataCache';
 
-import API_URL from './apiConfig';
+const API_URL = 'https://final-project-hc7h.onrender.com';
 
 function formatDuration(seconds) {
   const value = Math.max(0, Number(seconds) || 0);

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { managementFetch as fetch } from './managementDataCache';
 
-import API_URL from './apiConfig';
+const API_URL = 'https://final-project-hc7h.onrender.com';
 const GENERATION_OPTIONS = [
   ['transcript', '逐字稿'],
   ['summary', '摘要'],

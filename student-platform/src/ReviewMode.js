@@ -1,8 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
-import API_URL from './apiConfig';
-const EMPTY_LIST = [];
+const API_URL = 'https://final-project-hc7h.onrender.com';
 
 function formatTime(seconds) {
   if (seconds === null || seconds === undefined || Number.isNaN(Number(seconds))) {
@@ -125,14 +124,13 @@ function GlidingTabs({ tabs, value, onChange }) {
 function ReviewMode() {
   const [searchParams] = useSearchParams();
   const requestedCourseId = searchParams.get('course') || '';
-  const outletContext = useOutletContext();
-  const userProfile = outletContext?.user || null;
   const token = localStorage.getItem('access_token');
   const [courses, setCourses] = useState([]);
-  const [courseId, setCourseId] = useState(requestedCourseId);
+  const [courseId, setCourseId] = useState('');
   const [courseLoading, setCourseLoading] = useState(true);
   const [reviewData, setReviewData] = useState(null);
   const [reviewLoading, setReviewLoading] = useState(false);
+  const [userProfile, setUserProfile] = useState(null);
   const [resetting, setResetting] = useState(false);
   const [resetMessage, setResetMessage] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
@@ -169,15 +167,7 @@ function ReviewMode() {
         if (!controller.signal.aborted) {
           const availableCourses = Array.isArray(data) ? data : [];
           setCourses(availableCourses);
-          const requestedCourseIsAvailable = availableCourses.some(
-            course => String(course.id) === requestedCourseId
-          );
-          setCourseId(requestedCourseIsAvailable ? requestedCourseId : '');
-          if (!requestedCourseIsAvailable) {
-            setReviewData(null);
-            setReviewLoading(false);
-            setError('');
-          }
+          setCourseId(availableCourses.some(course => String(course.id) === requestedCourseId) ? requestedCourseId : '');
         }
       } catch (err) {
         if (!controller.signal.aborted) setError(err.message || '課程清單載入失敗');
@@ -189,6 +179,31 @@ function ReviewMode() {
     fetchCourses();
     return () => controller.abort();
   }, [requestedCourseId, token]);
+
+  useEffect(() => {
+    async function fetchUserProfile() {
+      if (!token) {
+        setUserProfile(null);
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_URL}/name`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) {
+          setUserProfile(null);
+          return;
+        }
+        const data = await res.json();
+        setUserProfile(data);
+      } catch {
+        setUserProfile(null);
+      }
+    }
+
+    fetchUserProfile();
+  }, [token]);
 
   useEffect(() => {
     if (!courseId) return;
@@ -264,33 +279,16 @@ function ReviewMode() {
   const courseTitle = selectedCourse?.title || selectedCourse?.course_name || reviewData?.title || '課程複習';
 
   const assessment = reviewData?.assessment;
-  const wrongQuestions = reviewData?.wrong_questions || EMPTY_LIST;
-  const pendingWrong = useMemo(
-    () => wrongQuestions.filter(item => item.retest_status !== 'mastered'),
-    [wrongQuestions]
-  );
-  const visibleWrong = useMemo(
-    () => wrongFilter === 'pending' ? pendingWrong : wrongQuestions,
-    [pendingWrong, wrongFilter, wrongQuestions]
-  );
+  const wrongQuestions = reviewData?.wrong_questions || [];
+  const pendingWrong = wrongQuestions.filter(item => item.retest_status !== 'mastered');
+  const visibleWrong = wrongFilter === 'pending' ? pendingWrong : wrongQuestions;
   const answeredCount = Object.keys(retestAnswers).length;
-  const recommendations = useMemo(() => [
-    ...(reviewData?.recommended_knowledge_points || EMPTY_LIST),
-  ].sort(
+  const recommendations = [...(reviewData?.recommended_knowledge_points || [])].sort(
     (left, right) => Number(left.review_status === 'consolidate') - Number(right.review_status === 'consolidate')
-  ), [reviewData?.recommended_knowledge_points]);
-  const visibleRecommendations = useMemo(
-    () => showAllRecommendations ? recommendations : recommendations.slice(0, 5),
-    [recommendations, showAllRecommendations]
   );
-  const reinforcementCount = useMemo(
-    () => recommendations.filter(point => point.review_status === 'needs_reinforcement').length,
-    [recommendations]
-  );
-  const consolidationCount = useMemo(
-    () => recommendations.filter(point => point.review_status === 'consolidate').length,
-    [recommendations]
-  );
+  const visibleRecommendations = showAllRecommendations ? recommendations : recommendations.slice(0, 5);
+  const reinforcementCount = recommendations.filter(point => point.review_status === 'needs_reinforcement').length;
+  const consolidationCount = recommendations.filter(point => point.review_status === 'consolidate').length;
 
   function clearRetest() {
     setRetestSession(null);

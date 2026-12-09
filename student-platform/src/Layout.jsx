@@ -4,7 +4,7 @@ import BrandMark from './BrandMark';
 import { clearLectureDetailCache } from './lectureDetailCache';
 import { clearManagementDataCache } from './managementDataCache';
 
-import API_URL from './apiConfig';
+const API_URL = 'https://final-project-hc7h.onrender.com';
 const TOKEN_REFRESH_EARLY_MS = 60_000;
 const TOKEN_REFRESH_RETRY_MS = 30_000;
 const USER_LOAD_RETRY_MS = 3_000;
