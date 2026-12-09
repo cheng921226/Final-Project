@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { managementFetch as fetch } from './managementDataCache';
 
 const API_URL = 'https://final-project-hc7h.onrender.com';
 
