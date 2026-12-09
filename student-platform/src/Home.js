@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import CourseSearchBar from './CourseSearchBar';
+import API_URL from './apiConfig';
 
 const STATUS_LABELS = { published: '已發布', draft: '草稿', archived: '已封存' };
 
-const API_URL = 'https://final-project-hc7h.onrender.com';
 const COURSE_CACHE_TTL_MS = 60_000;
 const courseListCache = new Map();
 

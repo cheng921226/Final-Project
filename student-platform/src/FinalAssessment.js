@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
-const API_URL = 'https://final-project-hc7h.onrender.com';
+import API_URL from './apiConfig';
 
 function errorMessage(data, fallback) {
   if (typeof data?.detail === 'string') return data.detail;

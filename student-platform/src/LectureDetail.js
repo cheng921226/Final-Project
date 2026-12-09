@@ -1,7 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useParams, Link } from 'react-router-dom';
-import { Transformer } from 'markmap-lib';
-import { Markmap } from 'markmap-view';
 import {
   findTimedQuestion,
   lecturePlayerMode,
@@ -13,7 +11,7 @@ import { lectureDetailCache } from './lectureDetailCache';
 import { findActiveKnowledgePoint } from './knowledgePlayback';
 import assistantUniversityMark from './assistant-university-mark.png';
 
-const API_URL = 'https://final-project-hc7h.onrender.com';
+import API_URL from './apiConfig';
 const LECTURE_DETAIL_CACHE_TTL_MS = 60_000;
 const COMPLETION_THRESHOLD = 0.8;
 const PAUSE_HELP_DELAY_MS = 30000;
@@ -982,24 +980,33 @@ function LectureDetail() {
     const svg = mindmapSvgRef.current;
     if (loading || activeTab !== 'mindmap' || !mindmapMarkdown || !svg) return;
 
-    const transformer = new Transformer();
-    const { root } = transformer.transform(mindmapMarkdown);
-    const markmap = Markmap.create(svg, {
-      autoFit: true,
-      duration: 300,
-      initialExpandLevel: 3,
-      maxWidth: 260,
-      paddingX: 16,
-    });
+    let cancelled = false;
+    let markmap;
+    Promise.all([import('markmap-lib'), import('markmap-view')]).then(([{ Transformer }, { Markmap }]) => {
+      if (cancelled || !svg.isConnected) return;
+      const transformer = new Transformer();
+      const { root } = transformer.transform(mindmapMarkdown);
+      markmap = Markmap.create(svg, {
+        autoFit: true,
+        duration: 300,
+        initialExpandLevel: 3,
+        maxWidth: 260,
+        paddingX: 16,
+      });
 
-    // D3's default extent reads SVG percentage lengths, which can throw after unmount.
-    markmap.zoom.extent(() => {
-      const { width, height } = svg.getBoundingClientRect();
-      return [[0, 0], [Math.max(1, width), Math.max(1, height)]];
+      // D3's default extent reads SVG percentage lengths, which can throw after unmount.
+      markmap.zoom.extent(() => {
+        const { width, height } = svg.getBoundingClientRect();
+        return [[0, 0], [Math.max(1, width), Math.max(1, height)]];
+      });
+      markmap.setData(root);
+    }).catch(() => {
+      // Keep the lesson usable if the optional mind-map chunk cannot load.
     });
-    markmap.setData(root);
 
     return () => {
+      cancelled = true;
+      if (!markmap) return;
       // A resize callback already queued by Markmap can still run after destroy.
       markmap.state.data = undefined;
       markmap.svg.interrupt().selectAll('*').interrupt();
@@ -2240,7 +2247,7 @@ function LectureDetail() {
                   <p className="assistant-muted">載入聊天紀錄中…</p>
                 ) : chatMessages.length === 0 ? (
                   <div className="assistant-welcome">
-                    <img className="assistant-mark" src={assistantUniversityMark} alt="逢甲大學校徽" width="56" height="56" />
+                    <img className="assistant-mark" src={assistantUniversityMark} alt="逢甲大學校徽" width="56" height="56" loading="lazy" decoding="async" />
                     <h3>{userProfile?.name ? `${userProfile.name}，` : ''}儘管發問吧！</h3>
                   </div>
                 ) : chatMessages.map((msg, i) => (

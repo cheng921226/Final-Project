@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import CourseSearchBar from './CourseSearchBar';
 import { managementFetch as fetch } from './managementDataCache';
 
-const API_URL = 'https://final-project-hc7h.onrender.com';
+import API_URL from './apiConfig';
 const NEXT_KNOWLEDGE_POINT_LEAD_SECONDS = 1;
 const END_OF_VIDEO_QUESTION_LEAD_SECONDS = 5;
 

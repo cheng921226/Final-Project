@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import SearchableCourseSelect from './SearchableCourseSelect';
 import { managementFetch as fetch } from './managementDataCache';
 
-const API_URL = 'https://final-project-hc7h.onrender.com';
+import API_URL from './apiConfig';
 
 function emptyForm(course = {}) {
   return {

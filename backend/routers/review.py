@@ -1,4 +1,5 @@
 import json
+from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 from typing import Any
 
@@ -137,6 +138,7 @@ def get_lecture_review(
     return build_review_payload(
         student_id=student_id,
         lecture_ids=[lecture_id],
+        lectures=[lecture],
         scope={
             "type": "lecture",
             "lecture_id": lecture_id,
@@ -156,6 +158,7 @@ def get_course_review(
     return build_review_payload(
         student_id=student_id,
         lecture_ids=lecture_ids,
+        lectures=lectures,
         scope={
             "type": "course",
             "course_id": course_id,
@@ -432,25 +435,33 @@ def get_course_lectures(course_id: int) -> list[dict[str, Any]]:
     )
 
 
-def build_review_context(student_id: int, lecture_ids: list[int]) -> dict[str, Any]:
-    lectures = (
-        supabase_admin.table("lectures")
-        .select("*")
-        .in_("id", lecture_ids)
-        .execute()
-        .data
-        or []
-    )
+def build_review_context(
+    student_id: int,
+    lecture_ids: list[int],
+    lectures: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    if lectures is None:
+        lectures = (
+            supabase_admin.table("lectures")
+            .select("*")
+            .in_("id", lecture_ids)
+            .execute()
+            .data
+            or []
+        )
     lecture_map = rows_by_id(lectures)
 
-    attempts = fetch_all_by_id(
-        lambda: supabase_admin.table("question_attempts")
-        .select("*")
-        .in_("lecture_id", lecture_ids)
-        .eq("student_id", student_id)
-    )
-
-    questions = select_questions(lecture_ids)
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        attempts_future = executor.submit(
+            fetch_all_by_id,
+            lambda: supabase_admin.table("question_attempts")
+            .select("*")
+            .in_("lecture_id", lecture_ids)
+            .eq("student_id", student_id),
+        )
+        questions_future = executor.submit(select_questions, lecture_ids)
+        attempts = attempts_future.result()
+        questions = questions_future.result()
     question_map = rows_by_id(questions)
     original_questions = [
         question for question in questions if is_original_question(question)
@@ -612,11 +623,12 @@ def build_review_payload(
     student_id: int,
     lecture_ids: list[int],
     scope: dict[str, Any],
+    lectures: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     if not lecture_ids:
         return empty_review_payload(scope)
 
-    context = build_review_context(student_id, lecture_ids)
+    context = build_review_context(student_id, lecture_ids, lectures)
     lecture_map = context["lecture_map"]
     attempts = context["attempts"]
     questions = context["questions"]
@@ -624,34 +636,37 @@ def build_review_payload(
     first_initial_attempts = context["first_initial_attempts"]
     historical_wrong_questions = context["historical_wrong_questions"]
 
-    knowledge_points = (
-        supabase_admin.table("knowledge_points")
-        .select("id, lecture_id, title, description, start_time, end_time")
-        .in_("lecture_id", lecture_ids)
-        .eq("is_active", True)
-        .execute()
-        .data
-        or []
-    )
-
-    summaries = (
-        supabase_admin.table("summaries")
-        .select("lecture_id, summary_text")
-        .in_("lecture_id", lecture_ids)
-        .execute()
-        .data
-        or []
-    )
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        knowledge_points_future = executor.submit(
+            lambda: supabase_admin.table("knowledge_points")
+            .select("id, lecture_id, title, description, start_time, end_time")
+            .in_("lecture_id", lecture_ids)
+            .eq("is_active", True)
+            .execute()
+            .data
+            or []
+        )
+        summaries_future = executor.submit(
+            lambda: supabase_admin.table("summaries")
+            .select("lecture_id, summary_text")
+            .in_("lecture_id", lecture_ids)
+            .execute()
+            .data
+            or []
+        )
+        assessment_future = executor.submit(
+            build_assessment_status,
+            student_id,
+            scope.get("course_id"),
+            questions,
+            attempts,
+            context["mastery"],
+        )
+        knowledge_points = knowledge_points_future.result()
+        summaries = summaries_future.result()
+        assessment_status = assessment_future.result()
 
     kp_map = rows_by_id(knowledge_points)
-    assessment_status = build_assessment_status(
-        student_id=student_id,
-        course_id=scope.get("course_id"),
-        questions=questions,
-        attempts=attempts,
-        mastery=context["mastery"],
-    )
-
     wrong_questions = []
     weak_counter: Counter[Any] = Counter()
     recovered_counter: Counter[Any] = Counter()
