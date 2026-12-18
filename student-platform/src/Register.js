@@ -1,9 +1,9 @@
+import { API_URL } from './api';
 import React, { useState } from "react";
 import AuthStory from './AuthStory';
 import BrandMark from './BrandMark';
 import { useNavigate, Link } from "react-router-dom";
 
-const API_URL = "https://final-project-hc7h.onrender.com";
 
 export default function Register() {
     const [name, setName] = useState("");

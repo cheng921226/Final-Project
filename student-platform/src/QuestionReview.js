@@ -1,9 +1,9 @@
+import { API_URL } from './api';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import CourseSearchBar from './CourseSearchBar';
 import { managementFetch as fetch } from './managementDataCache';
 
-const API_URL = 'https://final-project-hc7h.onrender.com';
 const NEXT_KNOWLEDGE_POINT_LEAD_SECONDS = 1;
 const END_OF_VIDEO_QUESTION_LEAD_SECONDS = 5;
 

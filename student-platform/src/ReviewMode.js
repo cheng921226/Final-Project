@@ -1,8 +1,8 @@
+import { API_URL } from './api';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { clearManagementDataCache, managementFetch as fetch } from './managementDataCache';
 import { Link, useSearchParams } from 'react-router-dom';
 
-const API_URL = 'https://final-project-hc7h.onrender.com';
 
 function formatTime(seconds) {
   if (seconds === null || seconds === undefined || Number.isNaN(Number(seconds))) {

@@ -1,3 +1,4 @@
+import { API_URL } from './api';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -5,7 +6,6 @@ import { CreditSettingsForm } from './CreditSettings';
 import ReorderableLectureList from './ReorderableLectureList';
 import { managementFetch as fetch } from './managementDataCache';
 
-const API_URL = 'https://final-project-hc7h.onrender.com';
 
 const STATUS_LABELS = {
   draft: '草稿',

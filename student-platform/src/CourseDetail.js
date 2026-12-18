@@ -1,7 +1,7 @@
+import { API_URL } from './api';
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 
-const API_URL = 'https://final-project-hc7h.onrender.com';
 const COURSE_DETAIL_CACHE_TTL_MS = 60_000;
 const courseDetailCache = new Map();
 

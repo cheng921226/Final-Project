@@ -1,3 +1,4 @@
+import { API_URL } from './api';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useParams, Link } from 'react-router-dom';
 import { Transformer } from 'markmap-lib';
@@ -13,7 +14,6 @@ import { lectureDetailCache } from './lectureDetailCache';
 import { findActiveKnowledgePoint } from './knowledgePlayback';
 import assistantUniversityMark from './assistant-university-mark.png';
 
-const API_URL = 'https://final-project-hc7h.onrender.com';
 const LECTURE_DETAIL_CACHE_TTL_MS = 60_000;
 const COMPLETION_THRESHOLD = 0.8;
 const PAUSE_HELP_DELAY_MS = 30000;
