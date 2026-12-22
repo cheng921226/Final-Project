@@ -11,6 +11,7 @@ from google.genai import errors, types
 from database.supabase import supabase_admin
 from services.lecture_processing import claim_generation, generation_heartbeat, set_generation_status
 from services.time_values import normalize_seconds, time_to_seconds
+from services.grounding import verify_questions
 
 
 logger = logging.getLogger(__name__)
@@ -354,8 +355,12 @@ def question_transcript_excerpt(
     return format_transcript_for_prompt(excerpt)
 
 
+class MissingQuestionPoints(RuntimeError):
+    pass
+
+
 def generate_question_group(
-    transcript_text: str, knowledge_points: list[dict[str, Any]]
+    transcript_text: str, knowledge_points: list[dict[str, Any]], *, retry_missing: bool = True
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     kp_text = format_knowledge_points_for_prompt(knowledge_points)
     prompt = f'''請依課程逐字稿和知識點產生影片中的課堂練習題。題數依可測驗的核心概念數量決定。
@@ -363,6 +368,8 @@ def generate_question_group(
 related_knowledge_point 必須填這份知識點列表中的 ID。若逐字稿沒有足夠內容支撐某知識點出題，把該 ID 和具體原因放進 skipped_knowledge_points。每個 ID 都必須有題目或明確列為略過。
 如果沒有知識點列表，先從逐字稿辨識教過的核心概念，依同樣規則決定題數，related_knowledge_point 填 null。略過開場、行政說明和重複內容。
 每題固定 4 個選項，answer 只能是 A、B、C 或 D，並提供 explanation。
+四個選項應屬於同一類概念，錯誤選項須合理且能依教材排除。避免長度或用詞直接透露答案。題幹須清楚且只有一個正確答案。
+原題與延伸題都須有教材依據。延伸題應用新的情境測相同概念，避免只改寫原題或引入教材未教的知識。
 原題的 source_timestamp 以逐字稿推估該題相關內容講解完畢的影片時間，填非負整數秒數。緩衝由系統加上。若確實沒有足夠的時間資訊定位，填 null，該題會在影片播完後出現。不要猜測時間。若同一知識點出兩題，優先放在各自概念講解完成的時間。
 每道原題在 retry_questions 中提供 1 題延伸題；若值得再用另一個情境驗證，可提供第 2 題。延伸題測相同概念，但需換例子或情境，省略時間欄位。
 題目、選項與解析直接呈現課程知識。只輸出 JSON 物件，不可直接輸出陣列。
@@ -426,9 +433,52 @@ JSON 格式：{{"questions":[{{"question_text":"課堂題","options":["A. 選項
                 skipped[point_id] = {"id": point_id, "reason": reason.strip()}
     missing = point_ids.difference(question_counts, skipped)
     if missing:
-        missing_ids = "、".join(str(point_id) for point_id in sorted(missing))
-        raise RuntimeError(f"AI 未處理以下知識點：{missing_ids}。請重新生成。")
+        if not retry_missing:
+            missing_ids = "、".join(str(point_id) for point_id in sorted(missing))
+            raise MissingQuestionPoints(f"AI 未處理以下知識點：{missing_ids}。請重新生成。")
+        for point in knowledge_points:
+            point_id = normalize_knowledge_point_id(point.get("id"))
+            if point_id not in missing:
+                continue
+            logger.warning("Retrying missing question knowledge_point_id=%s", point_id)
+            try:
+                extra, extra_skipped = generate_question_group(
+                    transcript_text, [point], retry_missing=False
+                )
+                questions.extend(extra)
+                skipped.update({item['id']: item for item in extra_skipped})
+            except MissingQuestionPoints:
+                logger.warning("Question retry did not cover knowledge_point_id=%s", point_id)
+                skipped[point_id] = {'id': point_id, 'reason': '重試後仍未取得有效題目，請教師確認教材並補題。'}
     return questions, list(skipped.values())
+
+
+def improve_question_group(questions, group, segments, material):
+    points = {normalize_knowledge_point_id(point.get('id')): point for point in group}
+    retried = set()
+
+    def supported(candidate):
+        return (candidate.get('grounding') or {}).get('status') == 'supported'
+
+    for index, question in enumerate(questions):
+        candidates = [question, *(question.get('retry_questions') or [])]
+        point_id = normalize_knowledge_point_id(question.get('related_knowledge_point'))
+        if all(supported(candidate) for candidate in candidates) or point_id not in points or point_id in retried:
+            continue
+        retried.add(point_id)
+        point = points[point_id]
+        excerpt = question_transcript_excerpt(segments or [], [point]) or material
+        try:
+            replacements, _ = generate_question_group(excerpt, [point], retry_missing=False)
+            verify_questions(replacements, [point], segments, excerpt, generate_json_content)
+            old_score = sum(supported(candidate) for candidate in candidates)
+            for replacement in replacements:
+                new_candidates = [replacement, *(replacement.get('retry_questions') or [])]
+                if supported(replacement) and sum(supported(candidate) for candidate in new_candidates) > old_score:
+                    questions[index] = replacement
+                    break
+        except Exception:
+            logger.exception('Question improvement failed knowledge_point_id=%s', point_id)
 
 
 def generate_questions(
@@ -465,6 +515,8 @@ def generate_questions(
         if len(groups) > 1 and segments:
             material = question_transcript_excerpt(segments, group) or transcript_text
         questions, skipped = generate_question_group(material, group)
+        verify_questions(questions, group, segments, material, generate_json_content)
+        improve_question_group(questions, group, segments, material)
         source_questions.extend(questions)
         skipped_points.extend(skipped)
     if not source_questions:
@@ -501,6 +553,7 @@ def generate_questions(
                 "status": "pending",
                 "source_type": "ai",
                 "generation_batch_id": generation_batch_id,
+                "grounding": q.get("grounding"),
             }
         )
 
@@ -538,6 +591,7 @@ def generate_questions(
                         "status": "pending",
                         "source_type": "ai",
                         "generation_batch_id": generation_batch_id,
+                        "grounding": retry.get("grounding"),
                     }
                 )
         if extension_rows:

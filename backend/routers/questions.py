@@ -141,6 +141,7 @@ def teacher_question(row: dict[str, Any]) -> dict[str, Any]:
         "status": row["status"],
         "source_type": row.get("source_type") or "legacy",
         "generation_batch_id": row.get("generation_batch_id"),
+        "grounding": row.get("grounding"),
     }
 
 
@@ -405,7 +406,7 @@ def get_teacher_question_review(user=Depends(get_current_user)):
             .select(
                 "id, lecture_id, knowledge_point_id, question_text, options_json, "
                 "answer, explanation, source_timestamp, question_type, source_question_id, "
-                "status, source_type, generation_batch_id"
+                "status, source_type, generation_batch_id, grounding"
             )
             .in_("lecture_id", lecture_ids)
             .neq("status", "deleted")
@@ -498,6 +499,10 @@ def update_teacher_question(
             update_data.get("options_json", existing.get("options_json") or []),
             update_data.get("answer", normalize_answer(existing.get("answer"))),
         )
+
+    if any(key in update_data and update_data[key] != existing.get(key)
+           for key in ("question_text", "options_json", "answer", "explanation", "lecture_id")):
+        update_data["grounding"] = None
 
     response = (
         supabase_admin.table("questions")

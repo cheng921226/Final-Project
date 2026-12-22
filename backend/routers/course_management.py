@@ -143,14 +143,15 @@ def _content_status(lecture_ids: list[int]) -> dict[int, dict[str, Any]]:
         or []
     )
     for row in question_rows:
+        if row.get("lecture_id") in result and row.get("status") == "pending":
+            result[row["lecture_id"]]["questions_pending_review"] += 1
+            continue
         if (
             row.get("lecture_id") in result
             and (row.get("question_type") or "original") == "original"
         ):
             if (row.get("status") or "published") == "published":
                 result[row["lecture_id"]]["questions"] += 1
-            elif row.get("status") == "pending":
-                result[row["lecture_id"]]["questions_pending_review"] += 1
             elif row.get("status") == "unpublished":
                 result[row["lecture_id"]]["questions_unpublished"] += 1
     try:

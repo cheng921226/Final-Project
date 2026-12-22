@@ -706,6 +706,15 @@ function QuestionReviewView({ initialCourseId, initialLectureId }) {
                         ))}
                       </ul>
                       <p className="question-review-explanation">{question.explanation || '尚未填寫解析'}</p>
+                      {question.grounding && (
+                        <div className="question-review-explanation">
+                          <p>教材比對：{{ supported: '有教材支持', insufficient: '證據不足', conflict: '可能與教材矛盾', unverified: '尚未完成比對' }[question.grounding.status] || '尚未完成比對'}</p>
+                          <p>{question.grounding.reason}</p>
+                          {(question.grounding.evidence || []).map((item, index) => (
+                            <p key={index}>{item.start_time != null ? `[${formatTime(item.start_time)}] ` : ''}{item.text}</p>
+                          ))}
+                        </div>
+                      )}
                     </div>
                     <div className="question-review-actions">
                       <button type="button" className="question-secondary-button compact" disabled={saving} onClick={() => startEdit(question)}>
